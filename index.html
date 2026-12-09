@@ -319,7 +319,21 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   f.addEventListener('submit', e => {
     const missing = [['q-name','your name'],['q-phone','a phone number'],['q-zip','your ZIP code'],['q-items','what needs building']].filter(([id]) => !v(id)).map(([,l]) => l);
     if (missing.length) { e.preventDefault(); show('Please add ' + missing.join(', ') + '.'); return; }
-    if (LIVE) return;
+    if (LIVE) {
+      e.preventDefault();
+      const btn = f.querySelector('button[type=submit]');
+      btn.disabled = true; btn.textContent = 'Sending...';
+      fetch(f.action.replace('formsubmit.co/', 'formsubmit.co/ajax/'), { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(f) })
+        .then(r => r.json().then(j => ({ ok: r.ok, j })))
+        .then(({ ok, j }) => {
+          if (!ok || String(j.success) !== 'true') throw new Error(j.message || 'failed');
+          f.reset();
+          show('<strong>Thanks! Your quote request was sent.</strong> We\'ll get back to you the same day.');
+        })
+        .catch(() => show('Sorry, that didn\'t go through. Please call or text <a href="tel:+19546379514">(954) 637-9514</a>.'))
+        .finally(() => { btn.disabled = false; btn.textContent = 'Send quote request'; });
+      return;
+    }
     e.preventDefault();
     const body = 'Name: ' + v('q-name') + '\nPhone: ' + v('q-phone') + '\nEmail: ' + (v('q-email') || '-') + '\nZIP: ' + v('q-zip') + '\nPreferred day: ' + (v('q-date') || 'Flexible') + ' (' + v('q-time') + ')\n\nItems:\n' + v('q-items');
     show('<strong>Preview only.</strong> On youbuywebuild.net this request goes to ' + esc(BUSINESS_EMAIL) + ':<pre>' + esc(body) + '</pre>');
