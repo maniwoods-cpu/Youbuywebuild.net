@@ -277,7 +277,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
         <div>Call or text: <a href="tel:+19546379514">(954) 637-9514</a></div>
       </div>
     </div>
-    <form id="qf" novalidate>
+    <form id="qf" action="https://formsubmit.co/khamaniwoodson@gmail.com" method="POST" novalidate>
+      <input type="hidden" name="_subject" value="New quote request - You Buy We Build">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label>Your name<input id="q-name" name="name" autocomplete="name" required></label>
       <label>Phone<input id="q-phone" name="phone" type="tel" autocomplete="tel" required></label>
       <label>Email <span>(optional)</span><input id="q-email" name="email" type="email" autocomplete="email"></label>
@@ -285,7 +289,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <label class="full">What needs building?<span>Item names or product links, one per line</span><textarea id="q-items" name="items" required></textarea></label>
       <label>Preferred day<input id="q-date" name="date" type="date"></label>
       <label>Best time<select id="q-time" name="time"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
-      <div class="full"><button class="btn y" type="submit">Text my quote request</button><p class="note" style="margin:8px 0 0;font-size:14px;opacity:.85">Opens your texting app with your details filled in. Just hit send.</p></div>
+      <div class="full"><button class="btn y" type="submit">Send quote request</button></div>
       <div id="msg" class="full" role="status" aria-live="polite"></div>
     </form>
   </div>
@@ -301,9 +305,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 <script>
 {
-  const PHONE = "+19546379514";
-  const PHONE_SHOWN = "(954) 637-9514";
-  // The form builds a text message and opens the visitor's texting app, addressed to PHONE.
+  const BUSINESS_EMAIL = "info@youbuywebuild.net";
+  // The form sends through FormSubmit to BUSINESS_EMAIL. The first request ever sent
+  // triggers a one-time activation email to that inbox; click the link in it once.
+  const LIVE = /(^|\.)youbuywebuild\.net$|\.github\.io$/.test(location.hostname);
   const yr = document.getElementById('yr');
   yr.textContent = new Date().getFullYear();
   const f = document.getElementById('qf');
@@ -312,12 +317,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   const show = html => { msg.innerHTML = html; msg.classList.add('show'); };
   const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   f.addEventListener('submit', e => {
-    e.preventDefault();
     const missing = [['q-name','your name'],['q-phone','a phone number'],['q-zip','your ZIP code'],['q-items','what needs building']].filter(([id]) => !v(id)).map(([,l]) => l);
-    if (missing.length) { show('Please add ' + missing.join(', ') + '.'); return; }
-    const body = 'Quote request - You Buy We Build\nName: ' + v('q-name') + '\nPhone: ' + v('q-phone') + (v('q-email') ? '\nEmail: ' + v('q-email') : '') + '\nZIP: ' + v('q-zip') + '\nPreferred day: ' + (v('q-date') || 'Flexible') + ' (' + v('q-time') + ')\nItems:\n' + v('q-items');
-    show('Opening your texting app. If nothing opens, text this to <a href="sms:' + PHONE + '">' + PHONE_SHOWN + '</a>:<pre>' + esc(body) + '</pre>');
-    window.location.href = 'sms:' + PHONE + '?&body=' + encodeURIComponent(body);
+    if (missing.length) { e.preventDefault(); show('Please add ' + missing.join(', ') + '.'); return; }
+    if (LIVE) return;
+    e.preventDefault();
+    const body = 'Name: ' + v('q-name') + '\nPhone: ' + v('q-phone') + '\nEmail: ' + (v('q-email') || '-') + '\nZIP: ' + v('q-zip') + '\nPreferred day: ' + (v('q-date') || 'Flexible') + ' (' + v('q-time') + ')\n\nItems:\n' + v('q-items');
+    show('<strong>Preview only.</strong> On youbuywebuild.net this request goes to ' + esc(BUSINESS_EMAIL) + ':<pre>' + esc(body) + '</pre>');
   });
 }
 </script>

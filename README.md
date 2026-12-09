@@ -5,7 +5,7 @@ Files:
 - CNAME: tells GitHub Pages to serve the site at youbuywebuild.net
 
 ## Quote form
-The form opens the visitor's texting app with their quote request filled in, addressed to (954) 637-9514. No form service or activation is needed. On a computer without texting, the page shows the message and number to text by hand.
+The form sends requests through FormSubmit to info@youbuywebuild.net. The first time anyone submits it on the live site, FormSubmit emails that inbox an activation link. Click it once, then requests arrive normally. Send yourself a test request after going live.
 
 ## Upload to GitHub Pages
 1. Create a repo on GitHub (for example youbuywebuild-site).
